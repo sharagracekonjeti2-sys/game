@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Logic Escape</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.game-box{
+    background:#111;
+    padding:30px;
+    border-radius:15px;
+    width:400px;
+    text-align:center;
+    box-shadow:0 0 20px #00ffff;
+}
+h1{color:#00ffff;}
+input{
+    padding:10px;
+    width:80%;
+    margin-top:10px;
+    border-radius:5px;
+    border:none;
+}
+button{
+    padding:10px 15px;
+    margin:10px 5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    background:#00ffff;
+    font-weight:bold;
+}
+button:hover{background:#00bbbb;}
+.timer{margin-top:10px;color:#ffcc00;}
+.level{color:#00ff99;}
+.hint{color:#ff8080;margin-top:5px;}
+.success{color:#00ff00;}
+.fail{color:#ff4444;}
+</style>
+</head>
+<body>
+
+<div class="game-box">
+<h1>Logic Escape</h1>
+<p class="level">Level: <span id="level">1</span></p>
+<p id="question">Loading...</p>
+<input type="text" id="answer" placeholder="Enter answer">
+<br>
+<button onclick="checkAnswer()">Submit</button>
+<button onclick="showHint()">Hint</button>
+<button onclick="dailyChallenge()">Daily Challenge</button>
+<p class="hint" id="hint"></p>
+<p class="timer">Time Left: <span id="time">60</span>s</p>
+<p id="message"></p>
+</div>
+
+<script>
+let level = 1;
+let timeLeft = 60;
+let timer;
+let currentAnswer = "";
+let hintsUsed = 0;
+
+function startTimer(){
+    clearInterval(timer);
+    timeLeft = 60 - (level * 5);
+    if(timeLeft < 20) timeLeft = 20;
+    document.getElementById("time").innerText = timeLeft;
+    timer = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            document.getElementById("message").innerHTML="<span class='fail'>Time's up! Restarting level.</span>";
+            generateQuestion();
+        }
+    },1000);
+}
+
+function generateQuestion(){
+    document.getElementById("level").innerText = level;
+    document.getElementById("answer").value="";
+    document.getElementById("hint").innerText="";
+    hintsUsed = 0;
+
+    let question="";
+    if(level === 1){
+        let a=Math.floor(Math.random()*10);
+        let b=Math.floor(Math.random()*10);
+        question=`What is ${a} + ${b}?`;
+        currentAnswer=a+b;
+    }
+    else if(level === 2){
+        let a=Math.floor(Math.random()*10)+5;
+        let b=Math.floor(Math.random()*5)+2;
+        question=`What is ${a} × ${b}?`;
+        currentAnswer=a*b;
+    }
+    else if(level === 3){
+        question="What is the next number: 2, 4, 8, 16, ?";
+        currentAnswer=32;
+    }
+    else{
+        question="If 5 programmers can write 5 codes in 5 minutes, how many programmers needed for 100 codes in 100 minutes?";
+        currentAnswer=5;
+    }
+
+    document.getElementById("question").innerText=question;
+    startTimer();
+}
+
+function checkAnswer(){
+    let userAnswer=document.getElementById("answer").value;
+    if(userAnswer == currentAnswer){
+        document.getElementById("message").innerHTML="<span class='success'>Correct! Moving to next level...</span>";
+        level++;
+        if(level>4){
+            document.getElementById("message").innerHTML="<span class='success'>🎉 You Escaped the Digital Room!</span>";
+            clearInterval(timer);
+            return;
+        }
+        setTimeout(generateQuestion,1500);
+    }
+    else{
+        document.getElementById("message").innerHTML="<span class='fail'>Wrong answer! Try again.</span>";
+    }
+}
+
+function showHint(){
+    if(hintsUsed===0){
+        document.getElementById("hint").innerText="Hint: Think carefully about the pattern or calculation.";
+        hintsUsed++;
+    }else{
+        document.getElementById("hint").innerText="No more hints!";
+    }
+}
+
+function dailyChallenge(){
+    level=5;
+    document.getElementById("question").innerText="Daily Challenge: What is binary of 10?";
+    currentAnswer="1010";
+    document.getElementById("hint").innerText="";
+    document.getElementById("message").innerText="";
+    startTimer();
+}
+
+generateQuestion();
+</script>
+
+</body>
+</html>
